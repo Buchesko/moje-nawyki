@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tracker Nawyków</title>
+    <title>Tracker Nawyków Pro</title>
     <style>
         * {
             margin: 0;
@@ -38,6 +38,30 @@
         .date {
             font-size: 1.2em;
             opacity: 0.9;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
         }
         
         .stats-grid {
@@ -133,33 +157,32 @@
         
         .task-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 15px;
         }
         
         .task-item {
             background: rgba(255,255,255,0.15);
             border-radius: 12px;
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
+            padding: 15px;
             backdrop-filter: blur(10px);
             transition: all 0.3s;
-            cursor: pointer;
         }
         
         .task-item:hover {
             background: rgba(255,255,255,0.25);
-            transform: translateX(5px);
         }
         
-        .task-item.completed {
-            background: rgba(16, 185, 129, 0.3);
+        .task-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            margin-bottom: 10px;
         }
         
-        .task-item.disabled {
-            background: rgba(239, 68, 68, 0.3);
+        .task-item.completed .task-header {
+            opacity: 0.9;
         }
         
         .task-checkbox {
@@ -178,14 +201,280 @@
             flex: 1;
         }
         
+        .task-name-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+        
         .task-name {
             font-size: 1.1em;
             font-weight: bold;
-            margin-bottom: 3px;
+            flex: 1;
+        }
+        
+        .task-time {
+            font-size: 0.85em;
+            opacity: 0.8;
         }
         
         .task-icon {
             font-size: 2em;
+            cursor: pointer;
+        }
+        
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .task-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .task-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .task-note {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.9em;
+            border-left: 3px solid rgba(255,255,255,0.5);
+        }
+        
+        .note-empty {
+            opacity: 0.6;
+            font-style: italic;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .emoji-picker {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .emoji-option {
+            font-size: 1.8em;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .emoji-option:hover {
+            background: #f3f4f6;
+            transform: scale(1.2);
+        }
+        
+        .emoji-option.selected {
+            background: #667eea;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+        
+        .activity-chart {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-title {
+            font-size: 1.3em;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .hour-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 200px;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+        
+        .hour-bar {
+            flex: 1;
+            background: linear-gradient(to top, #667eea, #a78bfa);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            transition: all 0.3s;
+            cursor: pointer;
+            min-width: 15px;
+        }
+        
+        .hour-bar:hover {
+            opacity: 0.8;
+            transform: translateY(-5px);
+        }
+        
+        .hour-bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75em;
+            color: #666;
+            white-space: nowrap;
+        }
+        
+        .hour-bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .hour-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding: 0 5px;
+        }
+        
+        .hour-label {
+            font-size: 0.85em;
+            color: #666;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .peak-time {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f4ff;
+            border-radius: 10px;
+            color: #667eea;
+            font-weight: bold;
         }
         
         .calendar {
@@ -245,8 +534,8 @@
             width: 10px;
             height: 10px;
             background: #ffd700;
-            position: absolute;
             animation: confetti-fall 3s linear;
+            pointer-events: none;
         }
         
         @keyframes confetti-fall {
@@ -290,89 +579,71 @@
             font-size: 1.1em;
         }
         
-        .reset-button {
-            background: #ef4444;
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            border-radius: 10px;
-            font-size: 1em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin-top: 20px;
+        .task-list-manager {
+            margin-bottom: 20px;
         }
         
-        .reset-button:hover {
-            background: #dc2626;
-            transform: translateY(-2px);
-        }
-        
-        .progress-section {
-            margin-bottom: 30px;
-        }
-        
-        .progress-section h3 {
-            color: #667eea;
-            margin-bottom: 15px;
-            font-size: 1.3em;
-        }
-        
-        .progress-bars {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        .task-list-item {
+            display: flex;
+            align-items: center;
             gap: 15px;
-        }
-        
-        .progress-item {
-            background: #f9fafb;
             padding: 15px;
+            background: #f9fafb;
             border-radius: 10px;
-            border-left: 4px solid #667eea;
+            margin-bottom: 10px;
         }
         
-        .progress-label {
+        .task-list-icon {
+            font-size: 2em;
+        }
+        
+        .task-list-info {
+            flex: 1;
+        }
+        
+        .task-list-name {
             font-weight: bold;
             color: #333;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
         }
         
-        .progress-bar-container {
-            height: 25px;
+        .task-list-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: all 0.2s;
+        }
+        
+        .icon-btn:hover {
             background: #e5e7eb;
-            border-radius: 12px;
-            overflow: hidden;
-            position: relative;
-        }
-        
-        .progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #10b981, #34d399);
-            border-radius: 12px;
-            transition: width 0.5s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-            font-size: 0.85em;
         }
         
         @media (max-width: 768px) {
             .header h1 { font-size: 2em; }
             .task-grid { grid-template-columns: 1fr; }
-            .progress-bars { grid-template-columns: 1fr; }
+            .hour-bar-label { font-size: 0.65em; }
+            .action-buttons { flex-wrap: wrap; }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>🎯 Moje Nawyki - Grudzień 2025</h1>
+            <h1>🎯 Tracker Nawyków Pro</h1>
             <div class="date" id="currentDate"></div>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="action-btn" onclick="openManageTasks()">⚙️ Zarządzaj zadaniami</button>
+            <button class="action-btn" onclick="openAddTask()">➕ Dodaj zadanie</button>
+            <button class="action-btn" onclick="resetProgress()" style="background: #ef4444; color: white;">🔄 Reset</button>
         </div>
         
         <div class="stats-grid">
@@ -393,253 +664,98 @@
             <div class="stat-card">
                 <h3>Dzisiejszy postęp</h3>
                 <div class="stat-value" id="todayProgress">0%</div>
-                <div class="stat-label"><span id="todayCompleted">0</span> z <span id="todayTotal">12</span> zadań</div>
+                <div class="stat-label"><span id="todayCompleted">0</span> z <span id="todayTotal">0</span> zadań</div>
             </div>
             
             <div class="stat-card">
-                <h3>Łącznie wykonanych</h3>
-                <div class="stat-value" id="totalCompleted">0</div>
-                <div class="stat-label">zadań w grudniu</div>
+                <h3>Najbardziej aktywny czas</h3>
+                <div class="stat-value" id="peakHour">--:--</div>
+                <div class="stat-label" id="peakHourTasks">0 zadań</div>
             </div>
+        </div>
+        
+        <div class="activity-chart">
+            <div class="chart-title">⏰ Godziny aktywności - Kiedy jesteś najbardziej produktywny?</div>
+            <div class="hour-bars" id="hourBars"></div>
+            <div class="hour-labels" id="hourLabels"></div>
+            <div class="peak-time" id="peakTime">Wykonuj zadania aby zobaczyć swoją szczytową godzinę!</div>
         </div>
         
         <div class="main-card">
             <div class="today-tasks">
                 <h3>✨ Dzisiejsze zadania - <span id="todayDate"></span></h3>
-                <div class="task-grid" id="taskList">
-                    <div class="task-item" data-task="meditation">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Medytacja</div>
-                        </div>
-                        <div class="task-icon">🧘‍♂️</div>
-                    </div>
-                    
-                    <div class="task-item" data-task="supplements">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Suplementy</div>
-                        </div>
-                        <div class="task-icon">💊</div>
-                    </div>
-                    
-                    <div class="task-item" data-task="gym">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Siłownia</div>
-                        </div>
-                        <div class="task-icon">💪</div>
-                    </div>
-                    
-                    <div class="task-item" data-task="finance">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Finanse</div>
-                        </div>
-                        <div class="task-icon">💰</div>
-                    </div>
-                    
-                    <div class="task-item" data-task="reading">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Czytanie</div>
-                        </div>
-                        <div class="task-icon">📚</div>
-                    </div>
-                    
-                    <div class="task-item" data-task="cleaning">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Sprzątanie</div>
-                        </div>
-                        <div class="task-icon">🧹</div>
-                    </div>
-                    
-                    <div class="task-item" data-task="meetings">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Spotkania</div>
-                        </div>
-                        <div class="task-icon">🤝</div>
-                    </div>
-                    
-                    <div class="task-item" data-task="book">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Książka</div>
-                        </div>
-                        <div class="task-icon">📖</div>
-                    </div>
-                    
-                    <div class="task-item" data-task="yoga">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Joga (Codziennie)</div>
-                        </div>
-                        <div class="task-icon">🧘</div>
-                    </div>
-                    
-                    <div class="task-item" data-task="morning">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Rutyna poranna</div>
-                        </div>
-                        <div class="task-icon">🌅</div>
-                    </div>
-                    
-                    <div class="task-item" data-task="evening">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Rutyna wieczorna</div>
-                        </div>
-                        <div class="task-icon">🌙</div>
-                    </div>
-                    
-                    <div class="task-item" data-task="addictions">
-                        <div class="task-checkbox"></div>
-                        <div class="task-info">
-                            <div class="task-name">Bez nałogów</div>
-                        </div>
-                        <div class="task-icon">🚫</div>
-                    </div>
-                </div>
+                <div class="task-grid" id="taskList"></div>
             </div>
             
             <div class="routine-header">
                 <h2>📅 Kalendarz grudnia</h2>
-                <p style="color: #666; margin-top: 10px;">Każdy dzień to nowy start - niewykonane zadania nie przenoszą się!</p>
             </div>
             
             <div class="calendar" id="calendar"></div>
-            
-            <div class="progress-section">
-                <h3>📊 Szczegółowa wizualizacja postępów</h3>
-                <div class="progress-bars">
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>🧘‍♂️ Medytacja</span>
-                            <span id="meditationCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="meditationProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>💊 Suplementy</span>
-                            <span id="supplementsCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="supplementsProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>💪 Siłownia</span>
-                            <span id="gymCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="gymProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>💰 Finanse</span>
-                            <span id="financeCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="financeProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>📚 Czytanie</span>
-                            <span id="readingCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="readingProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>🧹 Sprzątanie</span>
-                            <span id="cleaningCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="cleaningProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>🤝 Spotkania</span>
-                            <span id="meetingsCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="meetingsProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>📖 Książka</span>
-                            <span id="bookCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="bookProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>🧘 Joga</span>
-                            <span id="yogaCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="yogaProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>🌅 Rutyna poranna</span>
-                            <span id="morningCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="morningProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>🌙 Rutyna wieczorna</span>
-                            <span id="eveningCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="eveningProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                    
-                    <div class="progress-item">
-                        <div class="progress-label">
-                            <span>🚫 Bez nałogów</span>
-                            <span id="addictionsCount">0/15</span>
-                        </div>
-                        <div class="progress-bar-container">
-                            <div class="progress-bar" id="addictionsProgress" style="width: 0%">0%</div>
-                        </div>
-                    </div>
-                </div>
+        </div>
+    </div>
+    
+    <!-- Modal notatki -->
+    <div class="modal" id="noteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">📝 Dodaj notatkę</div>
+                <button class="close-btn" onclick="closeNoteModal()">×</button>
             </div>
-            
-            <div style="text-align: center;">
-                <button class="reset-button" onclick="resetProgress()">🔄 Zresetuj postępy</button>
+            <div class="form-group">
+                <label class="form-label">Notatka do zadania: <span id="noteTaskName"></span></label>
+                <textarea class="form-input" id="noteInput" placeholder="Wpisz swoją notatkę..."></textarea>
             </div>
+            <button class="btn-primary" onclick="saveNote()">💾 Zapisz notatkę</button>
+        </div>
+    </div>
+    
+    <!-- Modal edycji zadania -->
+    <div class="modal" id="editTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">✏️ Edytuj zadanie</div>
+                <button class="close-btn" onclick="closeEditModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nazwa zadania</label>
+                <input type="text" class="form-input" id="editTaskName" placeholder="Np. Medytacja">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Wybierz ikonę</label>
+                <div class="emoji-picker" id="emojiPicker"></div>
+            </div>
+            <button class="btn-primary" onclick="saveEditTask()">💾 Zapisz zmiany</button>
+        </div>
+    </div>
+    
+    <!-- Modal dodawania zadania -->
+    <div class="modal" id="addTaskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">➕ Dodaj nowe zadanie</div>
+                <button class="close-btn" onclick="closeAddModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nazwa zadania</label>
+                <input type="text" class="form-input" id="newTaskName" placeholder="Np. Bieganie">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Wybierz ikonę</label>
+                <div class="emoji-picker" id="newEmojiPicker"></div>
+            </div>
+            <button class="btn-primary" onclick="saveNewTask()">➕ Dodaj zadanie</button>
+        </div>
+    </div>
+    
+    <!-- Modal zarządzania zadaniami -->
+    <div class="modal" id="manageTasksModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">⚙️ Zarządzaj zadaniami</div>
+                <button class="close-btn" onclick="closeManageModal()">×</button>
+            </div>
+            <div class="task-list-manager" id="taskListManager"></div>
         </div>
     </div>
     
@@ -654,12 +770,32 @@
         const currentDay = currentDate.getDate();
         const startDay = 17;
         const daysInDecember = 31;
-        const remainingDays = daysInDecember - startDay + 1;
         
-        const tasks = ['meditation', 'supplements', 'gym', 'finance', 'reading', 'cleaning', 'meetings', 'book', 'yoga', 'morning', 'evening', 'addictions'];
-        const totalTasks = tasks.length;
+        const defaultTasks = [
+            {id: 'meditation', name: 'Medytacja', icon: '🧘‍♂️'},
+            {id: 'supplements', name: 'Suplementy', icon: '💊'},
+            {id: 'gym', name: 'Siłownia', icon: '💪'},
+            {id: 'finance', name: 'Finanse', icon: '💰'},
+            {id: 'reading', name: 'Czytanie', icon: '📚'},
+            {id: 'cleaning', name: 'Sprzątanie', icon: '🧹'},
+            {id: 'meetings', name: 'Spotkania', icon: '🤝'},
+            {id: 'book', name: 'Książka', icon: '📖'},
+            {id: 'yoga', name: 'Joga', icon: '🧘'},
+            {id: 'morning', name: 'Rutyna poranna', icon: '🌅'},
+            {id: 'evening', name: 'Rutyna wieczorna', icon: '🌙'},
+            {id: 'addictions', name: 'Bez nałogów', icon: '🚫'}
+        ];
         
-        let habitData = JSON.parse(localStorage.getItem('habitData2')) || {};
+        let customTasks = JSON.parse(localStorage.getItem('customTasks')) || defaultTasks;
+        let habitData = JSON.parse(localStorage.getItem('habitDataPro')) || {};
+        let notesData = JSON.parse(localStorage.getItem('notesData')) || {};
+        let timeData = JSON.parse(localStorage.getItem('timeData')) || {};
+        
+        let currentEditingTask = null;
+        let currentNoteTask = null;
+        let selectedEmoji = '';
+        
+        const emojis = ['🧘‍♂️', '💊', '💪', '💰', '📚', '🧹', '🤝', '📖', '🧘', '🌅', '🌙', '🚫', '🏃', '🍎', '💧', '🎵', '🎨', '✍️', '🧠', '❤️', '⚡', '🌟', '🎯', '🔥', '📱', '💻', '🎮', '📺', '🍕', '☕', '🌈', '🦋'];
         
         function getDateKey(day) {
             return `2025-12-${day.toString().padStart(2, '0')}`;
@@ -669,15 +805,24 @@
             return getDateKey(currentDay);
         }
         
-        // Inicjalizacja dat
-        for (let i = startDay; i <= daysInDecember; i++) {
-            const key = getDateKey(i);
-            if (!habitData[key]) {
-                habitData[key] = {};
-                tasks.forEach(task => {
-                    habitData[key][task] = false;
-                });
+        function initData() {
+            for (let i = startDay; i <= daysInDecember; i++) {
+                const key = getDateKey(i);
+                if (!habitData[key]) {
+                    habitData[key] = {};
+                    customTasks.forEach(task => {
+                        habitData[key][task.id] = {completed: false, time: null};
+                    });
+                }
             }
+            saveData();
+        }
+        
+        function saveData() {
+            localStorage.setItem('habitDataPro', JSON.stringify(habitData));
+            localStorage.setItem('customTasks', JSON.stringify(customTasks));
+            localStorage.setItem('notesData', JSON.stringify(notesData));
+            localStorage.setItem('timeData', JSON.stringify(timeData));
         }
         
         document.getElementById('currentDate').textContent = currentDate.toLocaleDateString('pl-PL', { 
@@ -692,258 +837,29 @@
             month: 'long'
         });
         
-        function generateCalendar() {
-            const calendar = document.getElementById('calendar');
-            calendar.innerHTML = '';
-            
-            for (let day = startDay; day <= daysInDecember; day++) {
-                const dateKey = getDateKey(day);
-                const dayData = habitData[dateKey];
-                const dayDiv = document.createElement('div');
-                dayDiv.className = 'calendar-day';
-                
-                if (day === currentDay) {
-                    dayDiv.classList.add('today');
-                } else if (day < currentDay) {
-                    dayDiv.classList.add('past');
-                } else {
-                    dayDiv.classList.add('future');
-                }
-                
-                const dayNumber = document.createElement('div');
-                dayNumber.className = 'day-number';
-                dayNumber.textContent = day;
-                
-                const completedCount = tasks.filter(task => dayData[task]).length;
-                const progress = document.createElement('div');
-                progress.className = 'day-progress';
-                progress.textContent = `${completedCount}/${totalTasks}`;
-                
-                dayDiv.appendChild(dayNumber);
-                dayDiv.appendChild(progress);
-                calendar.appendChild(dayDiv);
-            }
-        }
-        
-        function calculateStats() {
-            let currentStreak = 0;
-            let bestStreak = 0;
-            let tempStreak = 0;
-            let totalCompleted = 0;
-            
-            const taskCounts = {};
-            tasks.forEach(task => taskCounts[task] = 0);
-            
-            for (let day = startDay; day <= currentDay; day++) {
-                const dateKey = getDateKey(day);
-                const dayData = habitData[dateKey];
-                const dayCompleted = tasks.filter(task => dayData[task]).length;
-                const allCompleted = dayCompleted === totalTasks;
-                
-                tasks.forEach(task => {
-                    if (dayData[task]) {
-                        taskCounts[task]++;
-                        totalCompleted++;
-                    }
-                });
-                
-                if (allCompleted) {
-                    tempStreak++;
-                    if (tempStreak > bestStreak) {
-                        bestStreak = tempStreak;
-                    }
-                } else {
-                    tempStreak = 0;
-                }
-            }
-            
-            for (let day = currentDay; day >= startDay; day--) {
-                const dateKey = getDateKey(day);
-                const dayData = habitData[dateKey];
-                const allCompleted = tasks.every(task => dayData[task]);
-                if (allCompleted) {
-                    currentStreak++;
-                } else {
-                    break;
-                }
-            }
-            
-            document.getElementById('currentStreak').textContent = currentStreak;
-            document.getElementById('bestStreak').textContent = bestStreak;
-            document.getElementById('totalCompleted').textContent = totalCompleted;
-            
-            const todayData = habitData[getCurrentDateKey()];
-            const todayCompletedCount = tasks.filter(task => todayData[task]).length;
-            const todayPercent = Math.round((todayCompletedCount / totalTasks) * 100);
-            document.getElementById('todayProgress').textContent = todayPercent + '%';
-            document.getElementById('todayCompleted').textContent = todayCompletedCount;
-            document.getElementById('todayTotal').textContent = totalTasks;
-            
-            const streakEmoji = document.getElementById('streakEmoji');
-            const levelBadge = document.getElementById('levelBadge');
-            
-            if (currentStreak === 0) {
-                streakEmoji.textContent = '💤';
-                levelBadge.textContent = 'Początkujący';
-                levelBadge.className = 'level-badge';
-            } else if (currentStreak >= 1 && currentStreak < 3) {
-                streakEmoji.textContent = '🔥';
-                levelBadge.textContent = 'Początkujący';
-                levelBadge.className = 'level-badge';
-            } else if (currentStreak >= 3 && currentStreak < 7) {
-                streakEmoji.textContent = '🔥🔥';
-                levelBadge.textContent = 'Brązowy';
-                levelBadge.className = 'level-badge bronze';
-            } else if (currentStreak >= 7 && currentStreak < 14) {
-                streakEmoji.textContent = '🔥🔥🔥';
-                levelBadge.textContent = 'Srebrny';
-                levelBadge.className = 'level-badge silver';
-            } else if (currentStreak >= 14) {
-                streakEmoji.textContent = '🔥🔥🔥🔥';
-                levelBadge.textContent = 'Złoty';
-                levelBadge.className = 'level-badge gold';
-            }
-            
-            const totalPossibleDays = currentDay - startDay + 1;
-            
-            tasks.forEach(task => {
-                const count = taskCounts[task];
-                const percent = Math.round((count / totalPossibleDays) * 100);
-                const progressBar = document.getElementById(`${task}Progress`);
-                const countSpan = document.getElementById(`${task}Count`);
-                
-                if (progressBar) {
-                    progressBar.style.width = percent + '%';
-                    progressBar.textContent = percent + '%';
-                }
-                
-                if (countSpan) {
-                    countSpan.textContent = `${count}/${totalPossibleDays}`;
-                }
-            });
-        }
-        
-        function updateTodayTasks() {
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
             const dateKey = getCurrentDateKey();
-            const dayData = habitData[dateKey];
             
-            document.querySelectorAll('.task-item').forEach(item => {
-                const task = item.dataset.task;
-                const checkbox = item.querySelector('.task-checkbox');
+            customTasks.forEach(task => {
+                const taskData = habitData[dateKey][task.id] || {completed: false, time: null};
+                const note = notesData[`${dateKey}-${task.id}`] || '';
                 
-                if (dayData[task]) {
-                    item.classList.add('completed');
-                    checkbox.textContent = '✓';
-                } else {
-                    item.classList.remove('completed');
-                    checkbox.textContent = '';
-                }
-            });
-        }
-        
-        document.querySelectorAll('.task-item').forEach(item => {
-            item.addEventListener('click', function() {
-                const task = this.dataset.task;
-                const dateKey = getCurrentDateKey();
+                const taskDiv = document.createElement('div');
+                taskDiv.className = 'task-item' + (taskData.completed ? ' completed' : '');
                 
-                habitData[dateKey][task] = !habitData[dateKey][task];
-                localStorage.setItem('habitData2', JSON.stringify(habitData));
-                
-                updateTodayTasks();
-                generateCalendar();
-                calculateStats();
-                
-                checkAchievements();
-                
-                const todayData = habitData[dateKey];
-                const allCompleted = tasks.every(t => todayData[t]);
-                
-                if (allCompleted && habitData[dateKey][task]) {
-                    createConfetti();
-                }
-            });
-        });
-        
-        function createConfetti() {
-            for (let i = 0; i < 50; i++) {
-                setTimeout(() => {
-                    const confetti = document.createElement('div');
-                    confetti.className = 'confetti';
-                    confetti.style.left = Math.random() * window.innerWidth + 'px';
-                    confetti.style.background = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#f7b731'][Math.floor(Math.random() * 5)];
-                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
-                    document.body.appendChild(confetti);
-                    
-                    setTimeout(() => confetti.remove(), 3000);
-                }, i * 30);
-            }
-        }
-        
-        function checkAchievements() {
-            let currentStreak = 0;
-            for (let day = currentDay; day >= startDay; day--) {
-                const dateKey = getDateKey(day);
-                const dayData = habitData[dateKey];
-                const allCompleted = tasks.every(task => dayData[task]);
-                if (allCompleted) {
-                    currentStreak++;
-                } else {
-                    break;
-                }
-            }
-            
-            const lastShownAchievement = localStorage.getItem('lastShownAchievement2') || '0';
-            
-            if (currentStreak === 3 && lastShownAchievement < '3') {
-                showAchievement('🥉', 'Brązowy Wojownik!', 'Ukończyłeś 3 dni z rzędu!');
-                localStorage.setItem('lastShownAchievement2', '3');
-            } else if (currentStreak === 7 && lastShownAchievement < '7') {
-                showAchievement('🥈', 'Srebrny Mistrz!', 'Ukończyłeś 7 dni z rzędu!');
-                localStorage.setItem('lastShownAchievement2', '7');
-            } else if (currentStreak === 14 && lastShownAchievement < '14') {
-                showAchievement('🥇', 'Złoty Champion!', 'Ukończyłeś 14 dni z rzędu!');
-                localStorage.setItem('lastShownAchievement2', '14');
-            } else if (currentStreak === remainingDays && lastShownAchievement < '31') {
-                showAchievement('💎', 'Diamentowa Legenda!', 'Ukończyłeś cały grudzień!');
-                localStorage.setItem('lastShownAchievement2', '31');
-            }
-        }
-        
-        function showAchievement(icon, title, description) {
-            const popup = document.getElementById('achievementPopup');
-            document.getElementById('achievementIcon').textContent = icon;
-            document.getElementById('achievementTitle').textContent = title;
-            document.getElementById('achievementDescription').textContent = description;
-            
-            popup.classList.add('show');
-            createConfetti();
-            
-            setTimeout(() => {
-                popup.classList.remove('show');
-            }, 3000);
-        }
-        
-        function resetProgress() {
-            if (confirm('Czy na pewno chcesz zresetować wszystkie postępy? Ta akcja jest nieodwracalna!')) {
-                localStorage.removeItem('habitData2');
-                localStorage.removeItem('lastShownAchievement2');
-                habitData = {};
-                for (let i = startDay; i <= daysInDecember; i++) {
-                    const key = getDateKey(i);
-                    habitData[key] = {};
-                    tasks.forEach(task => {
-                        habitData[key][task] = false;
-                    });
-                }
-                updateTodayTasks();
-                generateCalendar();
-                calculateStats();
-            }
-        }
-        
-        generateCalendar();
-        updateTodayTasks();
-        calculateStats();
-    </script>
-</body>
-</html>
+                taskDiv.innerHTML = `
+                    <div class="task-header" onclick="toggleTask('${task.id}')">
+                        <div class="task-checkbox">${taskData.completed ? '✓' : ''}</div>
+                        <div class="task-info">
+                            <div class="task-name-row">
+                                <div class="task-name">${task.name}</div>
+                                ${taskData.time ? `<div class="task-time">${taskData.time}</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="task-icon">${task.icon}</div>
+                    </div>
+                    <div class="task-actions">
+                        <button class="task-btn" onclick="event.stopPropagation(); openNoteModal('${task.id}', '${task.name}')">📝 ${note ? 'Edytuj notatkę' : 'Dodaj notatkę'}</button>
+                        <button class="task-btn" onclick="event.stopPropagation(); openEditTask
